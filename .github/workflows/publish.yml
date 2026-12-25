@@ -1,0 +1,25 @@
+name: Distribuir Pulse RGB
+on:
+  push:
+    branches: ['delivery/v*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publicar instalador e atualização
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="$GITHUB_REF_NAME"
+          tag="$(basename "$tag")"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s PulseRGB-Setup.exe
+          test -s PulseRGB.exe
+          gh release create "$tag" PulseRGB-Setup.exe PulseRGB.exe --target main --title "Pulse RGB $tag" --notes "Windows x64 experimental. Para instalar, baixe PulseRGB-Setup.exe. O PulseRGB.exe é utilizado pelo atualizador. Consulte os modelos compatíveis na página inicial."
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
